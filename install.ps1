@@ -73,12 +73,6 @@ if (!(Test-Path -Path $libraryDir)) {
 
 $scriptFiles = @("$moduleName.psm1", "$moduleName.psd1")
 $libraryRoot = Join-Path $sourceRoot 'Functions'
-$libraryFiles = if (Test-Path -Path $libraryRoot -PathType Container) {
-    Get-ChildItem -Path $libraryRoot -Filter '*.ps1' -File | Select-Object -ExpandProperty Name
-}
-else {
-    @()
-}
 
 function Remove-PathIfExists {
     param(
@@ -102,6 +96,7 @@ function Remove-PathIfExists {
 }
 
 if ($Local) {
+    $libraryFiles = Get-ChildItem -Path $libraryRoot -Filter '*.ps1' -File | Select-Object -ExpandProperty Name
     foreach ($fileName in $scriptFiles) {
         $sourcePath = Join-Path $sourceRoot $fileName
         $destPath = Join-Path $installDir $fileName
@@ -145,6 +140,7 @@ else {
     }
 
     $downloadRoot = Join-Path $repoRoot.FullName 'src'
+    $libraryFiles = Get-ChildItem -Path (Join-Path $downloadRoot 'Functions') -Filter '*.ps1' -File | Select-Object -ExpandProperty Name
 
     foreach ($fileName in $scriptFiles) {
         $sourcePath = Join-Path $downloadRoot $fileName
