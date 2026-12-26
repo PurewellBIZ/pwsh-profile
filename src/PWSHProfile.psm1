@@ -1,8 +1,10 @@
 #!/usr/bin/env pwsh
 
 # 예쁜 프롬프트 출력을 위한 스타쉽: https://starship.rs/
-$ENV:STARSHIP_CONFIG = "$HOME\.config\starship.toml"
-Invoke-Expression (&starship init powershell)
+if (Get-Command starship -ErrorAction SilentlyContinue) {
+  $ENV:STARSHIP_CONFIG = "$HOME\.config\starship.toml"
+  Invoke-Expression (&starship init powershell)
+}
 
 $PWSHLibraryPath = Join-Path $PSScriptRoot "Functions"
 
@@ -230,17 +232,6 @@ function ConvertTo-ICO {
 
   . $iconManipulateScript
   ConvertTo-ICO @args
-}
-
-function New-IconLibrary {
-  $iconManipulateScript = Join-Path $PWSHLibraryPath "IconManipulate.ps1"
-  if (-not (Test-Path -Path $iconManipulateScript -PathType Leaf)) {
-    Write-Error "IconManipulate.ps1 파일을 찾을 수 없습니다: $iconManipulateScript"
-    return
-  }
-
-  . $iconManipulateScript
-  New-IconLibrary @args
 }
 
 function New-IconLibrary {

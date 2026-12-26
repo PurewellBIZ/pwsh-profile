@@ -69,7 +69,7 @@ PowerShellVersion = '7.0'
 # NestedModules = @()
 
 # 이 모듈에서 내보낼 함수입니다. 최상의 성능을 위해 와일드카드를 사용하지 말고, 항목을 삭제하지 마세요. 내보낼 함수가 없으면 빈 배열을 사용하세요.
-FunctionsToExport = 'Sync-Profile', 'Clear-Trash', 'Clear-AllHistory', 'New-Symlink', 
+FunctionsToExport = 'Sync-Profile', 'Clear-Trash', 'Clear-Temp', 'Clear-AllHistory', 'New-Symlink',
                'Get-WakeArmedDevices', 'Get-LastWakeEvent', 'Enable-WakeOnDevice', 
                'Disable-WakeOnDevice', 'Reset-DesktopIni', 'ConvertTo-ICO', 
                'New-IconLibrary', 'Repair-SteamShortcuts', 'Print-InkLines'

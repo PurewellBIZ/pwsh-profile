@@ -138,6 +138,27 @@ PowerShell 스케줄러에서 이 프로필을 불러와 함수를 실행하려�
 pwsh.exe -ExecutionPolicy Bypass -Command ". $PROFILE; Clear-Trash"
 ```
 
+### 매일 대기 모드 해제 비활성화
+
+관리자 권한 PowerShell에서 다음을 실행하면 매일 18부터 유휴 상태를 기다렸다가 모든 장치의 대기 모드 해제를 비활성화한다. 5분 동안 입력이 없으면 유휴 상태로 판단하고, 최대 23시간 기다린다. `-WindowStyle Hidden`으로 작업 창을 숨기며 `WakeToRun`을 설정하지 않아 컴퓨터를 깨우지 않는다.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute (Get-Command pwsh -ErrorAction Stop).Source `
+  -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command "Import-Module PWSHProfile; Disable-WakeOnDevice all"'
+$trigger = New-ScheduledTaskTrigger -Daily -At '18:00'
+$settings = New-ScheduledTaskSettingsSet -RunOnlyIfIdle `
+  -IdleDuration (New-TimeSpan -Minutes 5) `
+  -IdleWaitTimeout (New-TimeSpan -Hours 23) `
+  -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+  -DontStopOnIdleEnd
+$principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) `
+  -LogonType Interactive -RunLevel Highest
+Register-ScheduledTask -TaskName 'Disable-WakeOnDevice' -Action $action -Trigger $trigger `
+  -Settings $settings -Principal $principal
+```
+
+`all`은 현재 대기 모드 해제가 활성화된 모든 장치를 대상으로 한다. PC가 꺼져 있으면 켠 뒤 유휴 상태가 되었을 때 놓친 작업을 한 번 실행한다. 유휴 상태가 되기 전에 최대 대기 시간이 지나면 해당 회차를 건너뛴다. 이 작업은 등록한 계정이 로그인한 동안 실행한다.
+
 ### 매주 토요일 잉크 줄무늬 출력
 
 모듈을 설치하고 기본 컬러 프린터를 설정한 계정으로 PowerShell에서 다음을 실행한다.
