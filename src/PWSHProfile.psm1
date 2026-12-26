@@ -143,7 +143,17 @@ function Enable-WakeOnDevice {
   param(
     [string]$deviceName
   )
-  sudo powercfg -deviceenablewake $deviceName
+
+  $isAdministrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator
+  )
+
+  if ($isAdministrator) {
+    powercfg -deviceenablewake $deviceName
+  }
+  else {
+    sudo powercfg -deviceenablewake $deviceName
+  }
 }
 
 # 지정된 장치 또는 모든 Wake-armed 장치에서 대기 모드 해제를 비활성화합니다.
@@ -157,6 +167,10 @@ function Disable-WakeOnDevice {
     return
   }
 
+  $isAdministrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator
+  )
+
   if ($deviceName.Trim().ToLower() -eq 'all') {
     $devices = Get-WakeArmedDevices
     if (-not $devices) {
@@ -166,13 +180,22 @@ function Disable-WakeOnDevice {
 
     foreach ($device in $devices) {
       Write-Host "대기 모드 해제 가능 권한을 비활성화 하였습니다: $device"
-      sudo powercfg -devicedisablewake $device
+      if ($isAdministrator) {
+        powercfg -devicedisablewake $device
+      }
+      else {
+        sudo powercfg -devicedisablewake $device
+      }
     }
 
     return
   }
-
-  sudo powercfg -devicedisablewake $deviceName
+  if ($isAdministrator) {
+    powercfg -devicedisablewake $deviceName
+  }
+  else {
+    sudo powercfg -devicedisablewake $deviceName
+  }
 }
 
 # desktop.ini 파일을 백업하고 정제한 뒤 Windows 탐색기 호환 형식으로 재설정합니다.

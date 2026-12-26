@@ -151,6 +151,19 @@ $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIden
 Register-ScheduledTask -TaskName 'Print-InkLines' -Action $action -Trigger $trigger -Settings $settings -Principal $principal
 ```
 
+AC 전원에서 절전 해제 타이머를 활성화하려면 관리자 권한 PowerShell에서 다음을 실행한다.
+
+```powershell
+powercfg /setacvalueindex scheme_current sub_sleep rtcwake 1
+powercfg /setactive scheme_current
+```
+
+설정은 다음 명령으로 확인한다. `RTCWAKE`의 `현재 AC 전원 설정 색인`이 `0x00000001`이면 활성화된 상태다.
+
+```powershell
+powercfg /query scheme_current sub_sleep
+```
+
 매주 토요일 오전 6시에 절전 상태에서 컴퓨터를 깨워 출력한다. 이 작업은 해당 계정의 로그인 상태가 필요하며 잠금 화면에서도 실행할 수 있다. Windows 전원 설정에서 절전 모드 해제 타이머를 허용하고, 프린터의 전원과 연결을 유지해야 한다. 배터리 사용 중에는 기본 설정에 따라 작업을 시작하지 않는다.
 
 완전히 종료한 컴퓨터는 이 설정만으로 켤 수 없다. 종료 상태에서 자동으로 켜려면 기기의 BIOS/UEFI에서 별도로 예약 전원 켜기를 지원하고 설정해야 한다. 절전 해제와 출력은 하드웨어 및 프린터 상태에 따라 달라진다.
